@@ -1,0 +1,96 @@
+# Taken from https://github.com/flathub/in.cinny.Cinny/blob/master/.github/workflows/auto-update.yml and https://github.com/flathub/gg.norisk.NoRiskClientLauncherV3/blob/master/.github/workflows/update.yml
+
+name: auto-update-sources
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+on:
+  schedule:
+    - cron: "00 08 * * SUN"
+  workflow_dispatch:
+
+env:
+  GIT_USER_NAME: github-actions[bot]
+  GIT_USER_EMAIL: github-actions[bot]@users.noreply.github.com
+  FLATPAK_ID: dev.opengoal.OpenGOAL
+
+jobs:
+  flatpak-external-data-checker:
+    name: 'Check update (${{ matrix.branch || github.ref_name }})'
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        branch: ['main']
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+          ref: ${{ matrix.branch }}
+
+      - name: Checkout flatpak-builder-tools
+        uses: actions/checkout@v7
+        with:
+          repository: flatpak/flatpak-builder-tools
+          path: flatpak-builder-tools
+
+      - name: Setup Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.x"
+
+      - name: Cache pip dependencies
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-${{ hashFiles('flatpak-builder-tools/cargo/requirements.txt', 'flatpak-builder-tools/node/requirements.txt') }}
+          restore-keys: |
+            ${{ runner.os }}-pip-
+
+      - name: Install pip dependencies for cargo generator
+        run: pip install tomlkit aiohttp
+
+      - name: Install flatpak-node-generator
+        run: pipx install git+https://github.com/flatpak/flatpak-builder-tools.git#subdirectory=node
+
+      - name: Generate node/cargo sources
+        run: |
+          ver=$(curl -s https://api.github.com/repos/open-goal/launcher/releases/latest | jq -r '.tag_name')
+          echo "Generating dependencies for openGOAL Launcher ${ver}"
+          git clone --recursive -b "${ver}" --depth=1 https://github.com/open-goal/launcher.git
+          git -C launcher describe --tags --exact-match
+
+          python3 flatpak-builder-tools/cargo/flatpak-cargo-generator.py -o cargo-sources.json launcher/src-tauri/Cargo.lock
+          flatpak-node-generator -o node-sources.json yarn launcher/yarn.lock
+          rm -rf launcher
+
+      - name: Reset and verify generated sources
+        run: |
+          git checkout -- ${FLATPAK_ID}.json *.xml
+
+          echo "Git status:"
+          git status --short
+
+          echo "Generated source differences:"
+          git diff --stat -- cargo-sources.json node-sources.json
+
+          echo "Generated source files:"
+          ls -lh cargo-sources.json node-sources.json
+
+          echo "Checking whether files changed:"
+          git diff --quiet -- cargo-sources.json node-sources.json || echo "Generated sources have changed"
+
+      - name: Recheck and open PR
+        uses: docker://ghcr.io/flathub/flatpak-external-data-checker:latest
+        env:
+          GIT_AUTHOR_NAME: Flatpak External Data Checker
+          GIT_COMMITTER_NAME: Flatpak External Data Checker
+          GIT_AUTHOR_EMAIL: ${{ env.GIT_USER_NAME }}
+          GIT_COMMITTER_EMAIL: ${{ env.GIT_USER_EMAIL }}
+          EMAIL: ${{ env.GIT_USER_EMAIL }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          args: --update --never-fork ${{ env.FLATPAK_ID }}.json

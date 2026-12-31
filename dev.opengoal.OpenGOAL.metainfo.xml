@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+	<id>dev.opengoal.OpenGOAL</id>
+	<metadata_license>CC0-1.0</metadata_license>
+	<project_license>ISC</project_license>
+	<name>OpenGOAL</name>
+	<summary>Launcher for the OpenGOAL Project to simplify usage and installation</summary>
+	<developer id="dev.opengoal">
+		<name>OpenGOAL Contributors</name>
+	</developer>
+	<description>
+		<p>Reviving the Language that Brought us the Jak and Daxter Series.</p>
+		<p>Started in 2020, OpenGOAL has continuously improved and evolved. With the first three games being considered playable and a small but very active modding community, there is always something to work towards.</p>
+		<p>Play the classics you loved with a twist</p>
+		<p>The OpenGOAL version adds a variety of improvements and accessibility options. Modders have even made creative modifications and entirely new content.</p>
+		<ul>
+            Native not Emulation
+			<li>OpenGOAL is a fully fledged native x86-64 port. This means better performance, accuracy and compatibility</li>
+		</ul>
+		<ul>
+            Like Playing the Original
+			<li>A major goal is ensuring the game feels the same as the original. It should also look the same (but hopefully better!)</li>
+		</ul>
+		<ul>
+            Quality of Life Increases
+			<li>We are not afraid to add features that increase quality of life or accessibility</li>
+		</ul>
+		<p>Freedom to create and improve</p>
+		<p>Having the games decompiled and recompilable essentially means you are only limited by time and effort. Additionally if you are interested in technical areas like compiler development and everything that involves, this is a project for you.</p>
+		<ul>
+            Built From Scratch
+			<li>OpenGOAL is built from the ground up in an attempt to mimic the original GOAL language</li>
+		</ul>
+		<ul>
+            Extend and Modify
+			<li>Supporting modifications to the original game is a major goal of the project</li>
+		</ul>
+		<ul>
+            Learn About the Games
+			<li>Explore the code for the original games to learn how they worked</li>
+		</ul>
+	</description>
+	<launchable type="desktop-id">dev.opengoal.OpenGOAL.desktop</launchable>
+	<categories>
+		<category>Development</category>
+		<category>Game</category>
+		<category>GameTool</category>
+		<category>LauncherStore</category>
+	</categories>
+	<icon type="stock">dev.opengoal.OpenGOAL</icon>
+	<branding>
+		<color type="primary" scheme_preference="light">#a18e00</color>
+		<color type="primary" scheme_preference="dark">#413500</color>
+	</branding>
+	<content_rating type="oars-1.1"/>
+	<url type="homepage">https://opengoal.dev/</url>
+	<url type="faq">https://opengoal.dev/docs/faq</url>
+	<url type="translate">https://crowdin.com/project/opengoal-launcher</url>
+	<url type="contact">https://discord.gg/VZbXMHXzWv</url>
+	<url type="help">https://discord.gg/VZbXMHXzWv</url>
+	<url type="vcs-browser">https://github.com/open-goal/launcher</url>
+	<url type="contribute">https://opengoal.dev/docs/category/developing</url>
+	<screenshots>
+		<screenshot type="default">
+			<caption>Play the Jak and Daxter PlayStation 2 classics natively on your computer.</caption>
+			<image type="source">https://opengoal.dev/assets/images/launcher-install-a-33691bfe513b67a2b35bf13ab298a39e.png</image>
+		</screenshot>
+		<screenshot>
+			<caption>If at any point during the installation something goes wrong and you are going to ask for help or report an issue. Download the Support Package in order to easily give the person helping you everything they could ask for all at once.</caption>
+			<image type="source">https://opengoal.dev/assets/images/launcher-support-package-6e7fb3e810098907fb6bc7a83b6f91dc.png</image>
+		</screenshot>
+	</screenshots>
+	<releases>
+		<release version="2.13.3" date="2026-12-28">
+			<url type="details">https://github.com/open-goal/launcher/releases/tag/v2.13.3</url>
+			<description></description>
+		</release>
+	</releases>
+	<supports>
+		<control>pointing</control>
+		<control>keyboard</control>
+	</supports>
+	<recommends>
+		<control>gamepad</control>
+		<display_length compare="ge">768</display_length>
+	</recommends>
+</component>

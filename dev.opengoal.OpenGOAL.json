@@ -1,0 +1,71 @@
+{
+    "app-id": "dev.opengoal.OpenGOAL",
+    "runtime": "org.gnome.Platform",
+    "runtime-version": "51",
+    "sdk": "org.gnome.Sdk",
+    "sdk-extensions": [
+        "org.freedesktop.Sdk.Extension.rust-stable",
+        "org.freedesktop.Sdk.Extension.node26"
+    ],
+    "command": "OpenGOAL-Launcher",
+    "finish-args": [
+        "--share=network",
+        "--share=ipc",
+        "--socket=wayland",
+        "--socket=x11",
+        "--socket=pulseaudio",
+        "--device=dri",
+        "--device=input",
+        "--device-if=all:!has-input-device",
+        "--env=SDL_VIDEO_DRIVER=x11",
+        "--talk-name=org.freedesktop.ScreenSaver"
+    ],
+    "modules": [
+        {
+            "name": "launcher",
+            "buildsystem": "simple",
+            "build-options": {
+                "prepend-path": "/usr/lib/sdk/rust-stable/bin:/usr/lib/sdk/node26/bin",
+                "env": {
+                    "HOME": "/run/build/launcher",
+                    "CARGO_HOME": "/run/build/launcher/cargo",
+                    "XDG_CACHE_HOME": "/run/build/launcher/flatpak-node/cache",
+                    "yarn_config_offline": "true",
+                    "yarn_config_cache": "/run/build/launcher/flatpak-node/yarn-cache"
+                }
+            },
+            "build-commands": [
+                "yarn config --offline set yarn-offline-mirror /run/build/launcher/flatpak-node/yarn-mirror",
+                "cargo --offline fetch --manifest-path src-tauri/Cargo.toml",
+                "yarn install --offline --immutable --immutable-cache --inline-builds",
+                "yarn run tauri build -- --no-bundle -v",
+                "install -Dm755 src-tauri/target/release/OpenGOAL-Launcher -t /app/bin/",
+                "install -Dm644 src-tauri/icons/icon.png /app/share/icons/hicolor/512x512/apps/${FLATPAK_ID}.png",
+                "install -Dm644 ${FLATPAK_ID}.metainfo.xml -t /app/share/metainfo/",
+                "install -Dm644 ${FLATPAK_ID}.desktop -t /app/share/applications/"
+            ],
+            "sources": [
+                "cargo-sources.json",
+                "node-sources.json",
+                {
+                    "type": "git",
+                    "url": "https://github.com/open-goal/launcher",
+                    "tag": "v2.13.3",
+                    "commit": "f0d2a316a24337db7d961cf10bfa096b1a9cfc2e",
+                    "x-checker-data": {
+                        "type": "git",
+                        "tag-pattern": "^v((?:\\d+.)*\\d+)$"
+                    }
+                },
+                {
+                    "type": "file",
+                    "path": "dev.opengoal.OpenGOAL.desktop"
+                },
+                {
+                    "type": "file",
+                    "path": "dev.opengoal.OpenGOAL.metainfo.xml"
+                }
+            ]
+        }
+    ]
+}

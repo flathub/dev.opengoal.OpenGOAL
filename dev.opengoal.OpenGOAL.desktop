@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Version=1.5
+Name=OpenGOAL Launcher
+GenericName=Recompilation software and game launcher
+Comment=A cross-platform launcher for OpenGOAL
+Icon=dev.opengoal.OpenGOAL
+Exec=OpenGOAL-Launcher
+Terminal=false
+Categories=Game;LauncherStore;GameTool;Development;
+Keywords=Jak and Daxter;Jak II;Jak 3;Jak X;OpenGOAL;Game;Native Port;Modding;Game Launcher;Decompilation;PlayStation 2;PS2;
+StartupWMClass=OpenGOAL-Launcher
